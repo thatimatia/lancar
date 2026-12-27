@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lançar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+  <section id="v-lancar" class="view">
+    <div id="aviso-backup" class="aviso" hidden></div>
+    <label class="campo">
+      <span>Valor (R$)</span>
+      <input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" class="grande">
+    </label>
+
+    <div class="campo">
+      <span>Atalhos</span>
+      <div id="atalhos" class="chips rolagem"></div>
+    </div>
+
+    <label class="campo">
+      <span>Descrição</span>
+      <input id="desc" type="text" autocomplete="off" list="sugestoes" placeholder="Onde / o quê">
+      <datalist id="sugestoes"></datalist>
+    </label>
+
+    <div class="campo">
+      <span>De quem</span>
+      <div id="quem" class="chips"></div>
+    </div>
+
+    <div class="campo">
+      <span>Meio</span>
+      <div id="meio" class="chips"></div>
+    </div>
+
+    <div class="linha">
+      <label class="campo">
+        <span>Parcelas</span>
+        <select id="parcelas"></select>
+      </label>
+      <label class="campo">
+        <span>Data</span>
+        <input id="data" type="date">
+      </label>
+    </div>
+    <p id="dica-parcela" class="dica"></p>
+
+    <button id="salvar" class="primario">Salvar</button>
+  </section>
+
+  <section id="v-lista" class="view" hidden>
+    <h2>Últimos lançamentos</h2>
+    <div id="lista"></div>
+  </section>
+
+  <section id="v-resumo" class="view" hidden>
+    <div class="linha">
+      <button id="mes-ant" class="mini" aria-label="Mês anterior">‹</button>
+      <h2 id="mes-titulo"></h2>
+      <button id="mes-prox" class="mini" aria-label="Próximo mês">›</button>
+    </div>
+    <div id="resumo"></div>
+    <p class="dica">Estimativa: a parcela cai no mês da compra e nos seguintes. O vencimento real da fatura pode empurrar um mês.</p>
+  </section>
+
+  <section id="v-ajustes" class="view" hidden>
+    <h2>Ajustes</h2>
+
+    <div class="bloco">
+      <h3>Meus números</h3>
+      <label class="campo"><span>Salário líquido mensal (R$)</span><input id="cfg-salario" type="text" inputmode="decimal" placeholder="0,00"></label>
+      <label class="campo"><span>Saldo hoje, todas as contas (R$)</span><input id="cfg-saldo" type="text" inputmode="decimal" placeholder="0,00"></label>
+      <button id="cfg-salvar" class="secundario">Salvar números</button>
+    </div>
+
+    <div class="bloco">
+      <h3>Gastos fixos por mês</h3>
+      <div id="fixos"></div>
+      <div class="linha">
+        <input id="fixo-nome" type="text" placeholder="Nome (ex.: Luz)">
+        <input id="fixo-valor" type="text" inputmode="decimal" placeholder="Valor">
+        <button id="fixo-add" class="mini">+</button>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h3>Meus dados</h3>
+      <p class="dica">Tudo fica só neste celular. Faça backup de vez em quando.</p>
+      <button id="bk-json" class="secundario">Backup completo (JSON)</button>
+      <button id="bk-csv" class="secundario">Exportar lançamentos (CSV)</button>
+      <label class="arquivo">Restaurar backup<input id="bk-in" type="file" accept=".json,application/json"></label>
+      <label class="arquivo">Importar arquivo inicial (seed)<input id="seed-in" type="file" accept=".json,application/json"></label>
+      <p id="armaz" class="dica"></p>
+    </div>
+
+    <div class="bloco">
+      <button id="apagar" class="perigo">Apagar tudo deste celular</button>
+    </div>
+  </section>
+
+</main>
+
+<nav>
+  <button data-v="lancar" class="ativo">Lançar</button>
+  <button data-v="lista">Lista</button>
+  <button data-v="resumo">Resumo</button>
+  <button data-v="ajustes">Ajustes</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><p id="dlg-msg"></p><div class="linha"><button id="dlg-nao" class="secundario">Cancelar</button><button id="dlg-sim" class="perigo">Confirmar</button></div></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
