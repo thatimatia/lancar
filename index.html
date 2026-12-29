@@ -15,11 +15,12 @@
 
   <section id="v-lancar" class="view">
     <div id="aviso-backup" class="aviso" hidden></div>
+    <div class="campo"><div id="modo" class="chips"></div></div>
     <label class="campo">
       <span>Valor (R$)</span>
       <input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" class="grande">
     </label>
-    <div class="campo">
+    <div class="campo" id="bx-atalhos">
       <span>Atalhos</span>
       <div id="atalhos" class="chips rolagem"></div>
     </div>
@@ -28,16 +29,20 @@
       <input id="desc" type="text" autocomplete="off" list="sugestoes" placeholder="Onde / o quê">
       <datalist id="sugestoes"></datalist>
     </label>
-    <div class="campo">
+    <div class="campo" id="bx-acerto" hidden>
+      <span>Quem me pagou</span>
+      <div id="ac-pessoa" class="chips"></div>
+    </div>
+    <div class="campo" id="bx-quem">
       <span>De quem (regra de divisão)</span>
       <div id="quem" class="chips"></div>
       <select id="quem-mais" aria-label="Outra regra"></select>
     </div>
-    <div class="campo">
-      <span>Meio</span>
+    <div class="campo" id="bx-meio">
+      <span id="meio-rot">Meio</span>
       <div id="meio" class="chips"></div>
     </div>
-    <div class="linha">
+    <div class="linha" id="bx-parc">
       <label class="campo"><span>Parcelas</span><select id="parcelas"></select></label>
       <label class="campo"><span>Data</span><input id="data" type="date"></label>
     </div>

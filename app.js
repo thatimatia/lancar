@@ -12,7 +12,7 @@ const NUM = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFr
 let db = null;
 let lanc = []; // lançamentos feitos no app
 let cfg = novoCfg();
-let sel = { quem: 'Eu', meio: 'Santander' };
+let sel = { quem: 'Eu', meio: 'Santander', modo: 'Gasto', acerto: 'Aflio' };
 let ui = { de: null, ate: null, visao: 'caixa', pessoa: null, pcPessoa: '__todos', abertos: {} };
 
 function novoCfg() {
@@ -150,6 +150,7 @@ function movimentos() {
     for (const m in cfg.parcelas) out.push({ mes: m, data: m + '-01', desc: 'Parcelas já contratadas', valor: Number(cfg.parcelas[m]), regra: 'Eu', fonte: 'parcela', banco: '', prev: true });
   }
   for (const l of lanc) {
+    if (l.tipo === 'acerto') continue;
     for (const c of cronograma(l)) {
       out.push({ mes: c.mes, data: l.data, desc: l.desc + (l.parcelas > 1 ? ' (' + c.n + '/' + l.parcelas + ')' : ''), valor: c.valor, regra: l.regra, fonte: 'app', banco: l.meio, prev: false });
     }
@@ -157,12 +158,13 @@ function movimentos() {
   _mv = out;
   return out;
 }
-function entradas() { // dinheiro que entrou (Contas, tipo Entrada)
-  if (!cfg.base) return [];
-  return cfg.base.contas.filter((c) => norm(c.tipo) === 'entrada').map((c) => ({
+function entradas() { // dinheiro que entrou (Contas, tipo Entrada, e acertos lançados no app)
+  const out = cfg.base ? cfg.base.contas.filter((c) => norm(c.tipo) === 'entrada').map((c) => ({
     mes: c.data.slice(0, 7), data: c.data, desc: c.desc, valor: c.valor, cat: c.cat, acertoDe: c.acertoDe,
     acerto: norm(c.cat) === 'acerto' && !!c.acertoDe,
-  }));
+  })) : [];
+  for (const l of lanc) if (l.tipo === 'acerto') out.push({ mes: l.data.slice(0, 7), data: l.data, desc: l.desc, valor: l.valor, cat: 'Acerto', acertoDe: l.acertoDe, acerto: true });
+  return out;
 }
 function limiteReal() { // a partir daqui os meses são estimativa
   let ult = '';
@@ -202,7 +204,18 @@ function desenharQuem() {
     if (s.value) { sel.quem = s.value; chips($('quem'), QUEM_RAPIDO, sel.quem, (t) => { sel.quem = t; s.value = ''; }); }
   };
 }
+function aplicarModo() {
+  const ac = sel.modo === 'Acerto';
+  $('bx-atalhos').hidden = ac; $('bx-quem').hidden = ac; $('parcelas').closest('label').hidden = ac; $('dica-parcela').hidden = ac;
+  $('bx-acerto').hidden = !ac;
+  $('meio-rot').textContent = ac ? 'Conta que recebeu' : 'Meio';
+  $('salvar').textContent = ac ? 'Salvar acerto' : 'Salvar';
+  $('desc').placeholder = ac ? 'Opcional (ex.: Pix de dezembro)' : 'Onde / o quê';
+  chips($('ac-pessoa'), pessoasLista().filter((p) => p !== 'Eu'), sel.acerto, (t) => { sel.acerto = t; });
+}
 function desenharLancar() {
+  chips($('modo'), ['Gasto', 'Acerto'], sel.modo, (t) => { sel.modo = t; aplicarModo(); });
+  aplicarModo();
   desenharQuem();
   chips($('meio'), MEIOS, sel.meio, (t) => { sel.meio = t; });
   const box = $('atalhos');
@@ -241,6 +254,18 @@ async function salvar() {
   const valor = parseValor($('valor').value);
   const desc = $('desc').value.trim();
   if (!(valor > 0)) { toast('Informe o valor'); $('valor').focus(); return; }
+  if (sel.modo === 'Acerto') {
+    const oa = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), criado: Date.now(), tipo: 'acerto',
+      data: $('data').value || hojeISO(), valor: r2(valor), acertoDe: sel.acerto, regra: sel.acerto,
+      desc: 'Acerto de ' + sel.acerto + (desc ? ' - ' + desc : ''), meio: sel.meio, parcelas: 1, exportado: null,
+    };
+    await salvarLanc(oa); lanc.push(oa); invalidarCache();
+    $('valor').value = ''; $('desc').value = ''; $('data').value = hojeISO();
+    desenharLancar();
+    toast('Acerto salvo: ' + money(oa.valor) + ' de ' + oa.acertoDe);
+    return;
+  }
   if (!desc) { toast('Informe a descrição'); $('desc').focus(); return; }
   const o = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -558,8 +583,8 @@ function desenharLista() {
       toast('Apagado');
     };
     box.append(el('div', { class: 'item' },
-      el('div', { class: 't' }, el('b', null, l.desc), el('small', null, l.regra + ' - ' + l.meio + extra + (l.exportado ? ' - enviado' : ''))),
-      el('div', { class: 'v' }, money(l.valor), el('br'), rm)));
+      el('div', { class: 't' }, el('b', null, l.desc), el('small', null, (l.tipo === 'acerto' ? 'acerto recebido - ' : l.regra + ' - ') + l.meio + extra + (l.exportado ? ' - enviado' : ''))),
+      el('div', { class: 'v' + (l.tipo === 'acerto' ? ' pos' : '') }, (l.tipo === 'acerto' ? '+' : '') + money(l.valor), el('br'), rm)));
   }
 }
 
@@ -603,8 +628,15 @@ async function backupJSON() {
 }
 // CSV no layout da aba Lançamentos da v16 (uma linha por parcela). Fatura fica em branco para você conferir.
 async function exportarLancamentos() {
-  const pend = lanc.filter((l) => !l.exportado);
-  if (!pend.length) { toast('Nada novo para exportar'); return; }
+  const pendTodos = lanc.filter((l) => !l.exportado);
+  if (!pendTodos.length) { toast('Nada novo para exportar'); return; }
+  const pend = pendTodos.filter((l) => l.tipo !== 'acerto');
+  const acs = pendTodos.filter((l) => l.tipo === 'acerto');
+  if (acs.length) {
+    const la = ['Conta;Data;Descrição (extrato);Tipo;Categoria;Responsável;Valor (R$);Acerto de;Observação;ID'];
+    for (const l of acs.slice().sort((x, y) => x.data.localeCompare(y.data))) la.push([l.meio, l.data.split('-').reverse().join('/'), csvq(l.desc), 'Entrada', 'Acerto', csvq(l.acertoDe), csvn(l.valor), csvq(l.acertoDe), csvq('Lançado no app'), l.id].join(';'));
+    baixar('lancar_acertos_para_planilha_' + stamp() + '.csv', '\ufeff' + la.join('\r\n'), 'text/csv');
+  }
   const linhas = ['Banco;Cartão;Fatura;Data;Descrição;Parcela;Valor (R$);Tipo;Responsável;Situação;Observação;ID'];
   for (const l of pend.slice().sort((a, b) => a.data.localeCompare(b.data))) {
     const cr = cronograma(l);
@@ -613,11 +645,11 @@ async function exportarLancamentos() {
       linhas.push([l.meio, '', '', d, csvq(l.desc), l.parcelas > 1 ? pad(c.n) + '/' + pad(l.parcelas) : '', csvn(c.valor), l.parcelas > 1 ? 'Parcelamento' : 'Compra', csvq(l.regra), 'Confirmado', csvq('Lançado no app' + (l.parcelas > 1 ? '; competência ' + c.mes : '')), l.id + (l.parcelas > 1 ? '-' + c.n : '')].join(';'));
     }
   }
-  baixar('lancar_para_planilha_' + stamp() + '.csv', '\ufeff' + linhas.join('\r\n'), 'text/csv');
+  if (pend.length) baixar('lancar_para_planilha_' + stamp() + '.csv', '\ufeff' + linhas.join('\r\n'), 'text/csv');
   const t = Date.now();
-  for (const l of pend) { l.exportado = t; await salvarLanc(l); }
+  for (const l of pendTodos) { l.exportado = t; await salvarLanc(l); }
   desenharLista(); desenharLancar();
-  toast(pend.length + ' lançamentos exportados');
+  toast(pend.length + ' lançamentos e ' + acs.length + ' acertos exportados');
 }
 function exportarRegras() {
   const linhas = ['Tipo;Nome;Pessoa;Percentual'];
