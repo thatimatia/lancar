@@ -19,64 +19,107 @@
       <span>Valor (R$)</span>
       <input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" class="grande">
     </label>
-
     <div class="campo">
       <span>Atalhos</span>
       <div id="atalhos" class="chips rolagem"></div>
     </div>
-
     <label class="campo">
       <span>Descrição</span>
       <input id="desc" type="text" autocomplete="off" list="sugestoes" placeholder="Onde / o quê">
       <datalist id="sugestoes"></datalist>
     </label>
-
     <div class="campo">
-      <span>De quem</span>
+      <span>De quem (regra de divisão)</span>
       <div id="quem" class="chips"></div>
+      <select id="quem-mais" aria-label="Outra regra"></select>
     </div>
-
     <div class="campo">
       <span>Meio</span>
       <div id="meio" class="chips"></div>
     </div>
-
     <div class="linha">
-      <label class="campo">
-        <span>Parcelas</span>
-        <select id="parcelas"></select>
-      </label>
-      <label class="campo">
-        <span>Data</span>
-        <input id="data" type="date">
-      </label>
+      <label class="campo"><span>Parcelas</span><select id="parcelas"></select></label>
+      <label class="campo"><span>Data</span><input id="data" type="date"></label>
     </div>
     <p id="dica-parcela" class="dica"></p>
-
     <button id="salvar" class="primario">Salvar</button>
   </section>
 
+  <section id="v-geral" class="view" hidden>
+    <h2>Geral</h2>
+    <div class="linha">
+      <label class="campo"><span>De</span><select id="g-de"></select></label>
+      <label class="campo"><span>Até</span><select id="g-ate"></select></label>
+    </div>
+    <div class="campo"><span>Visão</span><div id="g-visao" class="chips rolagem"></div></div>
+    <div class="linha atalhos-per">
+      <button id="g-tudo" class="mini txt">Tudo</button>
+      <button id="g-3m" class="mini txt">Próx. 3 meses</button>
+      <button id="g-mes" class="mini txt">Este mês</button>
+    </div>
+    <div id="g-corpo"></div>
+  </section>
+
+  <section id="v-pessoas" class="view" hidden>
+    <h2>Pessoas</h2>
+    <div id="p-chips" class="chips rolagem"></div>
+    <div id="p-corpo"></div>
+    <div class="bloco">
+      <h3>Cadastrar pessoa</h3>
+      <div class="linha"><input id="p-nome" type="text" placeholder="Nome"><button id="p-add" class="mini">+</button></div>
+      <p class="dica">Depois de cadastrar, a pessoa aparece em Regras para dividir gastos.</p>
+    </div>
+  </section>
+
+  <section id="v-parcelas" class="view" hidden>
+    <h2>Parcelamentos</h2>
+    <div id="pc-chips" class="chips rolagem"></div>
+    <div id="pc-corpo"></div>
+  </section>
+
+  <section id="v-mais" class="view" hidden>
+    <h2>Mais</h2>
+    <button class="secundario" data-sub="lista">Lançamentos feitos no app</button>
+    <button class="secundario" data-sub="regras">Regras de divisão</button>
+    <button class="secundario" data-sub="ajustes">Ajustes, importar e exportar</button>
+  </section>
+
   <section id="v-lista" class="view" hidden>
-    <h2>Últimos lançamentos</h2>
+    <button class="voltar" data-sub="mais">‹ Mais</button>
+    <h2>Feitos no app</h2>
+    <button id="lista-exp" class="secundario">Exportar para a planilha (CSV)</button>
     <div id="lista"></div>
   </section>
 
-  <section id="v-resumo" class="view" hidden>
-    <div class="linha">
-      <button id="mes-ant" class="mini" aria-label="Mês anterior">‹</button>
-      <h2 id="mes-titulo"></h2>
-      <button id="mes-prox" class="mini" aria-label="Próximo mês">›</button>
+  <section id="v-regras" class="view" hidden>
+    <button class="voltar" data-sub="mais">‹ Mais</button>
+    <h2>Regras de divisão</h2>
+    <div id="r-lista"></div>
+    <div class="bloco">
+      <h3>Nova regra</h3>
+      <label class="campo"><span>Nome</span><input id="r-nome" type="text" placeholder="ex.: eu50_aflio50"></label>
+      <div id="r-pcts"></div>
+      <p id="r-soma" class="dica"></p>
+      <div class="linha"><button id="r-sug" class="secundario">Sugerir nome</button><button id="r-salvar" class="primario">Salvar regra</button></div>
     </div>
-    <div id="resumo"></div>
-    <p class="dica">Estimativa: a parcela cai no mês da compra e nos seguintes. O vencimento real da fatura pode empurrar um mês.</p>
   </section>
 
   <section id="v-ajustes" class="view" hidden>
+    <button class="voltar" data-sub="mais">‹ Mais</button>
     <h2>Ajustes</h2>
+
+    <div class="bloco">
+      <h3>Planilha (v16)</h3>
+      <p id="info-base" class="dica"></p>
+      <label class="arquivo">Importar planilha v16 (.xlsx)<input id="xl-in" type="file" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+      <button id="lista-exp2" class="secundario">Exportar lançamentos do app (CSV)</button>
+      <button id="regras-exp" class="secundario">Exportar pessoas e regras novas (CSV)</button>
+    </div>
 
     <div class="bloco">
       <h3>Meus números</h3>
       <label class="campo"><span>Salário líquido mensal (R$)</span><input id="cfg-salario" type="text" inputmode="decimal" placeholder="0,00"></label>
+      <label class="campo"><span>Gasto novo estimado por mês, só o meu (R$)</span><input id="cfg-novo" type="text" inputmode="decimal" placeholder="0,00"></label>
       <label class="campo"><span>Saldo hoje, todas as contas (R$)</span><input id="cfg-saldo" type="text" inputmode="decimal" placeholder="0,00"></label>
       <button id="cfg-salvar" class="secundario">Salvar números</button>
     </div>
@@ -92,16 +135,16 @@
     </div>
 
     <div class="bloco">
-      <h3>Meus dados</h3>
+      <h3>Backup</h3>
       <p class="dica">Tudo fica só neste celular. Faça backup de vez em quando.</p>
       <button id="bk-json" class="secundario">Backup completo (JSON)</button>
-      <button id="bk-csv" class="secundario">Exportar lançamentos (CSV)</button>
       <label class="arquivo">Restaurar backup<input id="bk-in" type="file" accept=".json,application/json"></label>
       <label class="arquivo">Importar arquivo inicial (seed)<input id="seed-in" type="file" accept=".json,application/json"></label>
       <p id="armaz" class="dica"></p>
     </div>
 
     <div class="bloco">
+      <button id="apagar-base" class="perigo">Apagar só os dados importados da planilha</button>
       <button id="apagar" class="perigo">Apagar tudo deste celular</button>
     </div>
   </section>
@@ -110,14 +153,16 @@
 
 <nav>
   <button data-v="lancar" class="ativo">Lançar</button>
-  <button data-v="lista">Lista</button>
-  <button data-v="resumo">Resumo</button>
-  <button data-v="ajustes">Ajustes</button>
+  <button data-v="geral">Geral</button>
+  <button data-v="pessoas">Pessoas</button>
+  <button data-v="parcelas">Parcelas</button>
+  <button data-v="mais">Mais</button>
 </nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"><p id="dlg-msg"></p><div class="linha"><button id="dlg-nao" class="secundario">Cancelar</button><button id="dlg-sim" class="perigo">Confirmar</button></div></dialog>
 
+<script src="xlsx.mini.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
